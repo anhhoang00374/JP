@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài tập</title>
+<style>
+:root{--pri:#4f46e5;--ok:#16a34a;--bad:#dc2626;--mut:#64748b;--ink:#1e293b;
+  --jp:"Yu Gothic UI","Yu Gothic","Meiryo","Hiragino Sans","Noto Sans JP",sans-serif}
+*{box-sizing:border-box}
+html{font-size:clamp(14px,1.05vw,20px)}
+body{margin:0;font-family:"Segoe UI",var(--jp),Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff7ed,#eef2ff);min-height:100vh}
+.wrap{max-width:1150px;margin:0 auto;padding:1.2rem 1rem 3rem}
+.panel{background:#fff;border-radius:1.3rem;box-shadow:0 8px 30px rgba(30,41,59,.08);padding:1.4rem}
+.head{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+h1{margin:0;font-size:1.9rem}
+.sub{color:var(--mut);font-weight:600}
+#prog{margin-left:auto;font-weight:700;color:var(--mut);font-size:1.1rem}
+.rule{background:#f8fafc;border-left:5px solid var(--pri);padding:.7rem 1rem;border-radius:.6rem;color:#334155;margin:1rem 0;line-height:1.55}
+.namebar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.namebar input{font-size:1.15rem;padding:.45rem .8rem;border-radius:.6rem;border:3px solid #a5b4fc;font-family:inherit}
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{padding:.6rem 1.1rem;border-radius:.8rem;font-weight:800;font-size:1.05rem;background:var(--pri);color:#fff;box-shadow:0 3px 0 #3730a3}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #3730a3}
+.btn.ghost{background:#e2e8f0;color:#334155;box-shadow:0 3px 0 #94a3b8}
+.btn.gold{background:#f59e0b;box-shadow:0 3px 0 #b45309}
+.btn:disabled{opacity:.5;cursor:wait}
+table{width:100%;border-collapse:collapse}
+td{padding:.55rem .6rem;border-bottom:1px solid #e2e8f0;vertical-align:top}
+tr.sec td{background:#eef2ff;color:#3730a3;font-weight:900;font-size:1.1rem}
+.no{width:2.4rem;font-weight:900;color:var(--mut);font-size:1.1rem}
+.pr{width:38%;font-size:1.25rem;font-weight:800}
+.pr .jp{font-family:var(--jp)}
+.rh{font-size:.95rem;color:#0e7490;font-weight:600;margin-top:.2rem}
+.trow{display:flex;gap:.5rem;align-items:center}
+.tin{flex:1;width:100%;font-size:1.45rem;padding:.45rem .7rem;border-radius:.7rem;border:3px solid #cbd5e1;font-weight:700;font-family:var(--jp)}
+.tin:focus{outline:none;border-color:#6366f1}
+.ok-b{border-color:#16a34a!important;background:#f0fdf4!important}.bad-b{border-color:#dc2626!important;background:#fef2f2!important}
+.sub-b{flex:none;min-width:6.5rem}
+.opts{display:flex;flex-wrap:wrap;gap:.5rem;flex:1}
+.opt{padding:.5rem .9rem;border-radius:.7rem;border:3px solid #cbd5e1;background:#fff;font-size:1.25rem;font-weight:700;font-family:var(--jp);color:var(--ink)}
+.opt.sel{border-color:#6366f1;background:#eef2ff}
+.res{font-size:1rem;margin-top:.3rem}
+.fb-ok{color:var(--ok);font-weight:800}.fb-bad{color:var(--bad);font-weight:800}
+.small{color:var(--mut);font-size:.9rem}
+.nav{display:flex;justify-content:center;gap:1rem;margin-top:1.2rem}
+#ttext{width:100%;height:13rem;font-size:1rem;border-radius:.8rem;border:2px solid #cbd5e1;padding:.6rem;font-family:var(--jp)}
+@media (max-width:700px){.pr{width:auto}tr.q{display:grid;grid-template-columns:2rem 1fr}tr.q td:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="panel">
+  <div class="head"><h1 id="title"></h1><span class="sub" id="subtitle"></span><span id="prog"></span></div>
+  <div class="rule" id="instr"></div>
+  <div class="namebar">
+    <label style="font-weight:800;font-size:1.15rem">Tên học sinh: <input id="tname" placeholder="Ghi tên trước khi làm bài"></label>
+    <button class="btn ghost hidden" id="thint">💡 Hiện / ẩn gợi ý</button>
+  </div>
+  <table><tbody id="tbody"></tbody></table>
+  <div class="nav"><button class="btn gold" id="tcopy">📋 Sao chép kết quả gửi nhóm chat</button></div>
+  <div id="tout" style="display:none"><p class="small">Nếu nút sao chép không chạy: bôi đen toàn bộ khung dưới → Ctrl+C → dán vào nhóm chat.</p><textarea id="ttext" readonly></textarea></div>
+</div></div>
+<script>
+/* ===== CẤU HÌNH BÀI TẬP (do build_submit.py điền) ===== */
+const EX = {
+ "id": "OnTap456",
+ "title": "Ôn tập Bài 4 · 5 · 6",
+ "subtitle": "Từ vựng · Hán tự · Mẫu câu (dịch Việt → Nhật)",
+ "input_lang": "ja",
+ "reveal_after": 0,
+ "instructions_html": "<b>Cách gõ:<\/b> bật bàn phím tiếng Nhật (Windows: <b>Alt + ~<\/b> hoặc chọn <b>あ<\/b> ở góc phải thanh Taskbar) → gõ chữ Latinh, máy sẽ ra Hiragana.<br>• <b>ん<\/b> = gõ <b>nn<\/b> · chữ nhỏ <b>っ<\/b> = gõ đôi phụ âm (<b>mittsu<\/b> → みっつ) · dấu <b>ー<\/b> = phím <b>-<\/b> · <b>を<\/b> = gõ <b>wo<\/b> · <b>は<\/b> (trợ từ) vẫn gõ <b>ha<\/b><br>• Muốn ra <b>Katakana<\/b> (パン, ケーキ…): gõ xong bấm <b>F7<\/b> · Muốn ra <b>Kanji<\/b> (百, 円, 大きい…): gõ cách đọc rồi bấm <b>Space<\/b> để chọn chữ.<br>• Phần <b>Mẫu câu<\/b>: dịch cả câu sang tiếng Nhật, viết bằng hiragana/katakana (có Kanji cũng được); khoảng trắng và dấu 。、 không cần đúng.<br>• Phần <b>Hán tự · Viết<\/b>: bắt buộc gõ bằng Hán tự.",
+ "questions": [
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "bánh mì",
+   "a": "パン",
+   "r": "pann  (F7 → パン)"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "bánh flan / caramen",
+   "a": "プリン",
+   "r": "purinn  (F7 → プリン)"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "sữa chua",
+   "a": "ヨーグルト",
+   "r": "yo-guruto  (F7 → ヨーグルト)"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "kem",
+   "a": "アイスクリーム",
+   "r": "aisukuri-mu  (F7 → アイスクリーム)"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "hồng trà / trà",
+   "a": "こうちゃ",
+   "r": "koucha"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "sữa bò / sữa tươi",
+   "a": "ぎゅうにゅう",
+   "r": "gyuunyuu"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "nước hoa quả / nước ngọt",
+   "a": "ジュース",
+   "r": "ju-su  (F7 → ジュース)"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "ăn",
+   "a": "たべます",
+   "r": "tabemasu"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "uống",
+   "a": "のみます",
+   "r": "nomimasu"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "mua sắm, mua hàng",
+   "a": "かいもの",
+   "r": "kaimono"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "nhân viên bán hàng",
+   "a": "てんいん",
+   "r": "tenninn"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "kính chào quý khách",
+   "a": "いらっしゃいませ",
+   "r": "irasshaimase"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "xin vui lòng chờ một chút",
+   "a": "おまちください",
+   "r": "omachikudasai"
+  },
+  {
+   "sec": "Bài 4 · Từ vựng (gõ từ tiếng Nhật)",
+   "p": "toàn bộ, tất cả",
+   "a": "ぜんぶ",
+   "r": "zennbu"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "to, lớn",
+   "a": "おおきい",
+   "alt": [
+    "大きい"
+   ],
+   "r": "ookii"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "nhỏ, bé",
+   "a": "ちいさい",
+   "alt": [
+    "小さい"
+   ],
+   "r": "chiisai"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "mới",
+   "a": "あたらしい",
+   "r": "atarashii"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "cũ",
+   "a": "ふるい",
+   "r": "furui"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "nặng",
+   "a": "おもい",
+   "r": "omoi"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "nhẹ",
+   "a": "かるい",
+   "r": "karui"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "cao; đắt",
+   "a": "たかい",
+   "alt": [
+    "高い"
+   ],
+   "r": "takai"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "thấp",
+   "a": "ひくい",
+   "r": "hikui"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "rẻ",
+   "a": "やすい",
+   "r": "yasui"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "dài",
+   "a": "ながい",
+   "r": "nagai"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "ngắn",
+   "a": "みじかい",
+   "r": "mijikai"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "ngon",
+   "a": "おいしい",
+   "r": "oishii"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "ngọt",
+   "a": "あまい",
+   "r": "amai"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "muốn có",
+   "a": "ほしい",
+   "r": "hoshii"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "xanh da trời",
+   "a": "あおい",
+   "r": "aoi"
+  },
+  {
+   "sec": "Bài 5 · Từ vựng tính từ đuôi い",
+   "p": "đỏ",
+   "a": "あかい",
+   "r": "akai"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "thích",
+   "a": "すき",
+   "r": "suki"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "ghét",
+   "a": "きらい",
+   "r": "kirai"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "đẹp; sạch sẽ",
+   "a": "きれい",
+   "r": "kirei"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "yên tĩnh",
+   "a": "しずか",
+   "r": "shizuka"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "bền, chắc chắn",
+   "a": "じょうぶ",
+   "r": "joubu"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "tốt bụng, thân thiện",
+   "a": "しんせつ",
+   "r": "shinnsetsu"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "nổi tiếng",
+   "a": "ゆうめい",
+   "r": "yuumei"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "trung tâm thương mại, cửa hàng bách hóa",
+   "a": "デパート",
+   "r": "depa-to  (F7 → デパート)"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "hồ nước",
+   "a": "みずうみ",
+   "r": "mizuumi"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "ca sĩ",
+   "a": "かしゅ",
+   "r": "kashu"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "tác giả, nhà văn",
+   "a": "さっか",
+   "r": "sakka"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "công viên",
+   "a": "こうえん",
+   "r": "kouenn"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "thư viện (phòng đọc sách)",
+   "a": "としょしつ",
+   "r": "toshoshitsu"
+  },
+  {
+   "sec": "Bài 6 · Từ vựng tính từ đuôi な & địa điểm",
+   "p": "nhà ăn, quán ăn",
+   "a": "しょくどう",
+   "r": "shokudou"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 百",
+   "a": "ひゃく",
+   "r": "hyaku"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 三百",
+   "a": "さんびゃく",
+   "r": "sannbyaku"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 六百",
+   "a": "ろっぴゃく",
+   "r": "roppyaku"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 八百",
+   "a": "はっぴゃく",
+   "r": "happyaku"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 五百円",
+   "a": "ごひゃくえん",
+   "r": "gohyakuenn"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 円",
+   "a": "えん",
+   "r": "enn"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 大きい",
+   "a": "おおきい",
+   "r": "ookii"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 小さい",
+   "a": "ちいさい",
+   "r": "chiisai"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 高い",
+   "a": "たかい",
+   "r": "takai"
+  },
+  {
+   "sec": "Hán tự · Đọc (gõ cách đọc bằng hiragana)",
+   "p": "Đọc chữ: 白い",
+   "a": "しろい",
+   "r": "shiroi"
+  },
+  {
+   "sec": "Hán tự · Viết (gõ bằng Hán tự — gõ cách đọc rồi bấm Space)",
+   "p": "Một trăm (100) — đọc là ひゃく",
+   "a": "百",
+   "r": "hyaku → Space → 百"
+  },
+  {
+   "sec": "Hán tự · Viết (gõ bằng Hán tự — gõ cách đọc rồi bấm Space)",
+   "p": "Yên, tiền Nhật — đọc là えん",
+   "a": "円",
+   "r": "enn → Space → 円"
+  },
+  {
+   "sec": "Hán tự · Viết (gõ bằng Hán tự — gõ cách đọc rồi bấm Space)",
+   "p": "Năm trăm yên — ごひゃくえん",
+   "a": "五百円",
+   "alt": [
+    "500円"
+   ],
+   "r": "gohyakuenn → Space → 五百円"
+  },
+  {
+   "sec": "Hán tự · Viết (gõ bằng Hán tự — gõ cách đọc rồi bấm Space)",
+   "p": "To, lớn (cả đuôi hiragana) — おおきい",
+   "a": "大きい",
+   "r": "ookii → Space → 大きい"
+  },
+  {
+   "sec": "Hán tự · Viết (gõ bằng Hán tự — gõ cách đọc rồi bấm Space)",
+   "p": "Nhỏ, bé (cả đuôi hiragana) — ちいさい",
+   "a": "小さい",
+   "r": "chiisai → Space → 小さい"
+  },
+  {
+   "sec": "Hán tự · Viết (gõ bằng Hán tự — gõ cách đọc rồi bấm Space)",
+   "p": "Cao; đắt (cả đuôi hiragana) — たかい",
+   "a": "高い",
+   "r": "takai → Space → 高い"
+  },
+  {
+   "sec": "Hán tự · Viết (gõ bằng Hán tự — gõ cách đọc rồi bấm Space)",
+   "p": "Trắng (cả đuôi hiragana) — しろい",
+   "a": "白い",
+   "r": "shiroi → Space → 白い"
+  },
+  {
+   "sec": "Bài 4 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Tôi ăn bánh mì.",
+   "a": "わたしは パンを たべます。",
+   "r": "watashiha pannwo tabemasu  (F7 → パン)"
+  },
+  {
+   "sec": "Bài 4 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Bạn Nam uống hồng trà.",
+   "a": "ナムさんは こうちゃを のみます。",
+   "r": "namusannha kouchawo nomimasu  (F7 → ナム)"
+  },
+  {
+   "sec": "Bài 4 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Bạn Mai không uống cà phê.",
+   "a": "マイさんは コーヒーを のみません。",
+   "r": "maisannha ko-hi-wo nomimasenn  (F7 → マイ, コーヒー)"
+  },
+  {
+   "sec": "Bài 4 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Bạn ăn gì?",
+   "a": "なにを たべますか。",
+   "alt": [
+    "何を たべますか。"
+   ],
+   "r": "naniwo tabemasuka"
+  },
+  {
+   "sec": "Bài 4 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Cho tôi kem.",
+   "a": "アイスクリームを ください。",
+   "r": "aisukuri-muwo kudasai  (F7 → アイスクリーム)"
+  },
+  {
+   "sec": "Bài 4 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Cho tôi 2 cái bánh kem và 3 cốc cà phê.",
+   "a": "ケーキを ふたつと コーヒーを みっつ ください。",
+   "alt": [
+    "ケーキを ふたつと コーヒーを 三つ ください。",
+    "ケーキを 二つと コーヒーを みっつ ください。",
+    "ケーキを 二つと コーヒーを 三つ ください。"
+   ],
+   "r": "ke-kiwo futatsuto ko-hi-wo mittsu kudasai  (F7 → ケーキ, コーヒー)"
+  },
+  {
+   "sec": "Bài 4 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Bánh flan bao nhiêu tiền?",
+   "a": "プリンは いくらですか。",
+   "r": "purinnha ikuradesuka  (F7 → プリン)"
+  },
+  {
+   "sec": "Bài 4 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Bánh kem giá 300 yên.",
+   "a": "ケーキは さんびゃくえんです。",
+   "alt": [
+    "ケーキは さんびゃく円です。",
+    "ケーキは 三百えんです。",
+    "ケーキは 三百円です。"
+   ],
+   "r": "ke-kiha sannbyakuenndesu  (F7 → ケーキ)"
+  },
+  {
+   "sec": "Bài 5 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Cái cặp này nặng.",
+   "a": "この かばんは おもいです。",
+   "r": "kono kabannha omoidesu"
+  },
+  {
+   "sec": "Bài 5 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Núi Phú Sĩ cao.",
+   "a": "ふじさんは たかいです。",
+   "alt": [
+    "ふじさんは 高いです。"
+   ],
+   "r": "fujisannha takaidesu"
+  },
+  {
+   "sec": "Bài 5 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Bánh kem này không ngọt.",
+   "a": "この ケーキは あまくないです。",
+   "r": "kono ke-kiha amakunaidesu  (F7 → ケーキ)"
+  },
+  {
+   "sec": "Bài 5 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Quyển sách này không tốt.",
+   "a": "この ほんは よくないです。",
+   "alt": [
+    "この 本は よくないです。"
+   ],
+   "r": "kono honnha yokunaidesu"
+  },
+  {
+   "sec": "Bài 5 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Đó là quyển sách cũ.",
+   "a": "それは ふるい ほんです。",
+   "alt": [
+    "それは ふるい 本です。"
+   ],
+   "r": "soreha furui honndesu"
+  },
+  {
+   "sec": "Bài 5 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Cho tôi cái cặp nhẹ.",
+   "a": "かるい かばんを ください。",
+   "r": "karui kabannwo kudasai"
+  },
+  {
+   "sec": "Bài 5 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Tôi muốn có cái đồng hồ mới.",
+   "a": "わたしは あたらしい とけいが ほしいです。",
+   "r": "watashiha atarashii tokeiga hoshiidesu"
+  },
+  {
+   "sec": "Bài 5 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Ngọn núi kia là ngọn núi như thế nào?",
+   "a": "あの やまは どんな やまですか。",
+   "alt": [
+    "あの やまは どんな 山ですか。",
+    "あの 山は どんな やまですか。",
+    "あの 山は どんな 山ですか。"
+   ],
+   "r": "ano yamaha donnna yamadesuka"
+  },
+  {
+   "sec": "Bài 6 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Công viên này yên tĩnh.",
+   "a": "この こうえんは しずかです。",
+   "r": "kono kouennha shizukadesu"
+  },
+  {
+   "sec": "Bài 6 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Cái cặp này không bền.",
+   "a": "この かばんは じょうぶでは ありません。",
+   "alt": [
+    "このかばんはじょうぶじゃありません"
+   ],
+   "r": "kono kabannha joubudeha arimasenn"
+  },
+  {
+   "sec": "Bài 6 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Cái hồ kia đẹp nhỉ.",
+   "a": "あの みずうみは きれいですね。",
+   "r": "ano mizuumiha kireidesune"
+  },
+  {
+   "sec": "Bài 6 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Bạn Yuri là ca sĩ nổi tiếng.",
+   "a": "ゆりさんは ゆうめいな かしゅです。",
+   "r": "yurisannha yuumeina kashudesu"
+  },
+  {
+   "sec": "Bài 6 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Thầy Tanaka là thầy giáo tốt bụng.",
+   "a": "タナカせんせいは しんせつな せんせいです。",
+   "alt": [
+    "タナカせんせいは しんせつな 先生です。",
+    "タナカ先生は しんせつな せんせいです。",
+    "タナカ先生は しんせつな 先生です。"
+   ],
+   "r": "tanakasennseiha shinnsetsuna sennseidesu  (F7 → タナカ)"
+  },
+  {
+   "sec": "Bài 6 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Bạn thích công viên như thế nào?",
+   "a": "どんな こうえんが すきですか。",
+   "r": "donnna kouennga sukidesuka"
+  },
+  {
+   "sec": "Bài 6 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Tôi thích công viên yên tĩnh.",
+   "a": "わたしは しずかな こうえんが すきです。",
+   "r": "watashiha shizukana kouennga sukidesu"
+  },
+  {
+   "sec": "Bài 6 · Mẫu câu (dịch Việt → Nhật)",
+   "p": "Cái cặp này bền. Nhưng mà đắt.",
+   "a": "この かばんは じょうぶです。でも、たかいです。",
+   "alt": [
+    "この かばんは じょうぶです。でも、高いです。"
+   ],
+   "r": "kono kabannha joubudesudemotakaidesu"
+  }
+ ],
+ "sheet_url": "https://script.google.com/macros/s/AKfycbwbllprUEVW1hWeTevJEmuE8Mh4qvKOXBOQ3xKUfa2AQD4g5fddOGPwdDeN-TROeeBp3w/exec"
+};
+/* ===================================================== */
+const SHEET_URL=EX.sheet_url||"";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CAN_SEND=/^https?:\/\//.test(SHEET_URL);
+const ST={};   // trạng thái từng câu {tries,ok,v,sent,fail}
+const Q=EX.questions.map(q=>q.type==="mc"?{...q,opts:shuffle(q.o)}:q);
+
+/* ---------- âm thanh nhỏ ---------- */
+let AC=null;function tone(f,d,w=0){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sOk=()=>{tone(660,.15);tone(880,.3,.12)},sBad=()=>tone(180,.35);
+
+/* ---------- chấm ---------- */
+function norm(s){return String(s).normalize("NFKC").replace(/[\s　]/g,"").replace(/[。．.！!？?、，,・]/g,"").toLowerCase()}
+function isOK(q,v){const n=norm(v);if(!n)return false;
+  if(q.type==="mc")return v===q.o[0];
+  return [q.a,...(q.alt||[])].some(a=>norm(a)===n)}
+const correctText=q=>q.type==="mc"?q.o[0]:q.a;
+
+/* ---------- gửi ---------- */
+async function sendRow(p){
+  try{const r=await fetch(SHEET_URL,{method:"POST",body:JSON.stringify(p)});const j=await r.json();if(!j.ok)throw new Error(j.error);return true}
+  catch(e){try{await fetch(SHEET_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(p)});return true}catch(e2){return false}}
+}
+
+/* ---------- vẽ trang ---------- */
+const LBL=CAN_SEND?"📤 Nộp":"✔ Chấm";
+function build(){
+  document.title=EX.title+(EX.subtitle?" – "+EX.subtitle:"");
+  $("#title").textContent=EX.title;$("#subtitle").textContent=EX.subtitle||"";
+  $("#instr").innerHTML=(EX.instructions_html||"")+`<br>• <b>Làm câu nào nộp câu đó</b>: bấm <b>${LBL}</b>${Q.some(q=>q.type!=="mc")?" (hoặc phím Enter)":""}. Sai thì sửa rồi nộp lại — thầy xem lần nộp mới nhất.`;
+  if(Q.some(q=>q.r))$("#thint").classList.remove("hidden");
+  let sec="";
+  $("#tbody").innerHTML=Q.map((q,i)=>{
+    const head=q.sec&&q.sec!==sec?`<tr class="sec"><td colspan="3">${esc(sec=q.sec)}</td></tr>`:"";
+    const input=q.type==="mc"
+      ?`<div class="opts" data-i="${i}">${q.opts.map((o,k)=>`<button class="opt" data-i="${i}" data-k="${k}">${esc(o)}</button>`).join("")}</div>`
+      :`<input class="tin" data-i="${i}" lang="${EX.input_lang||"ja"}" autocomplete="off" spellcheck="false">`;
+    return head+`<tr class="q"><td class="no">${i+1}</td><td class="pr"><span class="${q.jp?"jp":""}">${esc(q.p)}</span>${q.r?`<div class="rh" style="display:none">⌨ ${esc(q.r)}</div>`:""}</td>
+      <td><div class="trow">${input}<button class="btn sub-b" data-i="${i}">${LBL}</button></div><div class="res" id="r${i}"></div></td></tr>`}).join("");
+  $$(".tin").forEach(inp=>{
+    inp.oninput=()=>inp.classList.remove("ok-b","bad-b");
+    inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit(+inp.dataset.i)}};
+  });
+  $$(".opt").forEach(b=>b.onclick=()=>{$$(`.opt[data-i="${b.dataset.i}"]`).forEach(x=>{x.classList.toggle("sel",x===b);x.classList.remove("ok-b","bad-b")})});
+  $$(".sub-b").forEach(b=>b.onclick=()=>submit(+b.dataset.i));
+  $("#thint").onclick=()=>$$(".rh").forEach(x=>x.style.display=x.style.display==="none"?"":"none");
+  $("#tcopy").onclick=copy;prog();
+}
+function valueOf(i){
+  if(Q[i].type==="mc"){const s=$(`.opt.sel[data-i="${i}"]`);return s?Q[i].opts[+s.dataset.k]:""}
+  return $(`.tin[data-i="${i}"]`).value.trim();
+}
+function prog(){const s=Object.values(ST).filter(x=>x.tries);$("#prog").innerHTML=`Đã làm <b>${s.length}</b>/${Q.length} · Đúng <b style="color:var(--ok)">${s.filter(x=>x.ok).length}</b>`}
+function showRes(i){
+  const st=ST[i],out=$("#r"+i);if(!st)return;
+  const el=Q[i].type==="mc"?$(`.opt.sel[data-i="${i}"]`):$(`.tin[data-i="${i}"]`);
+  if(el){el.classList.toggle("ok-b",st.ok);el.classList.toggle("bad-b",!st.ok)}
+  const when=st.sent?` · <span class="small">📤 đã nộp ${st.sent}</span>`:st.fail?` · <span class="fb-bad">⚠ chưa gửi được — bấm nộp lại</span>`:"";
+  const showAns=EX.reveal_after>0&&!st.ok&&st.tries>=EX.reveal_after;
+  out.innerHTML=st.ok?`<span class="fb-ok">✔ Đúng rồi!</span>${when}`
+    :`<span class="fb-bad">✘ Chưa đúng — sửa lại rồi nộp lần nữa</span>${when}`
+      +(st.tries>=2&&Q[i].r?`<div class="rh">💡 Gợi ý: ${esc(Q[i].r)}</div>`:"")
+      +(showAns?`<div class="small">Đáp án: <b>${esc(correctText(Q[i]))}</b></div>`:"");
+}
+async function submit(i){
+  const q=Q[i],v=valueOf(i),btn=$(`.sub-b[data-i="${i}"]`),out=$("#r"+i);
+  if(!norm(v)){out.innerHTML=`<span class="fb-bad">${q.type==="mc"?"Em chưa chọn đáp án!":"Em chưa gõ gì cả!"}</span>`;return}
+  const name=$("#tname").value.trim();
+  if(CAN_SEND&&!name){alert("Em hãy ghi TÊN trước khi nộp bài nhé!");$("#tname").focus();return}
+  if(btn.disabled)return;
+  const ok=isOK(q,v),st=ST[i]=ST[i]||{tries:0};st.tries++;st.ok=ok;st.v=v;st.sent=null;st.fail=false;
+  ok?sOk():sBad();showRes(i);prog();
+  if(ok&&q.type!=="mc"){const nx=$(`.tin[data-i="${i+1}"]`);if(nx&&!ST[i+1]?.ok)nx.focus()}
+  if(!CAN_SEND){btn.textContent="↻ Chấm lại";return}
+  btn.disabled=true;btn.textContent="⏳";
+  const good=await sendRow({ex:EX.id,name,qno:i+1,q:q.p,v,ok,a:correctText(q),tries:st.tries});
+  btn.disabled=false;btn.textContent="↻ Nộp lại";
+  if(ST[i]!==st||st.v!==v)return;
+  if(good)st.sent=new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});else st.fail=true;
+  showRes(i);
+}
+function copy(){
+  const name=$("#tname").value.trim()||"(chưa ghi tên)",d=new Date(),ok=Q.filter((_,i)=>ST[i]?.ok).length;
+  const txt=`📝 ${EX.title}${EX.subtitle?" – "+EX.subtitle:""}\n👤 Học sinh: ${name}\n📅 ${d.toLocaleDateString("vi-VN")} ${d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}\n🎯 Kết quả: ${ok}/${Q.length} câu đúng\n────────────\n`
+    +Q.map((q,i)=>`${i+1}. ${q.p} → ${ST[i]?.v||"(chưa làm)"} ${ST[i]?.tries?(ST[i].ok?"✅":"❌"):""}`).join("\n");
+  const ta=$("#ttext");ta.value=txt;$("#tout").style.display="";
+  const okMsg=()=>{$("#tcopy").textContent="✅ Đã sao chép! Dán (Ctrl+V) vào nhóm chat"};
+  const fb=()=>{ta.focus();ta.select();try{document.execCommand("copy")&&okMsg()}catch(e){}};
+  navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(txt).then(okMsg,fb):fb();
+}
+window.addEventListener("beforeunload",e=>{if(Object.keys(ST).length){e.preventDefault();e.returnValue=""}});
+build();
+</script>
+<style>.hidden{display:none!important}</style>
+</body>
+</html>
